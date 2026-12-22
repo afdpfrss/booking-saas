@@ -1,0 +1,27 @@
+# Cloudflare Workers へのデプロイ設定(画面は Static Assets、API は Hono、データは D1)
+name = "booking-saas"
+main = "src/worker/index.ts"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "booking-saas"
+database_id = "18d75fb0-c9ad-40d1-8fe4-4b5f74cf67c6"
+migrations_dir = "migrations"
+
+# 毎日 18:00 UTC(日本時間 3:00)にデモのデータを初期状態へ戻す
+[triggers]
+crons = ["0 18 * * *"]
+
+[vars]
+DEMO_MODE = "true"
+DEMO_BOOKINGS_PER_IP_PER_DAY = "10"
+DEMO_BOOKINGS_TOTAL_PER_DAY = "150"
+DEMO_LOGIN_PER_IP_PER_DAY = "30"
+DEMO_LOOKUP_PER_IP_PER_DAY = "60"
